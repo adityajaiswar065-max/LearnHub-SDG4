@@ -3,266 +3,925 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LearnHub — SDG 4 Quality Education</title>
+  <title>LearnHub – Free Structured Study Platform | SDG 4</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              dark: '#0f172a',
+              blue: '#1e3a8a',
+              mid: '#2563eb',
+              teal: '#0d9488',
+              light: '#f0fdfa',
+              sdg: '#c5192d'
+            }
+          }
+        }
+      }
+    }
+  </script>
   <style>
-    :root {
-      --bg: #f4f7fb;
-      --card: #ffffff;
-      --ink: #0f172a;
-      --muted: #475569;
-      --accent: #1d4ed8;
-      --accent-2: #0f766e;
-      --border: #cbd5e1;
+    /* Smooth view transitions */
+    .view-section {
+      display: none;
+      animation: fadeIn 0.28s ease-out;
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.5;
+    .view-section.active {
+      display: block;
     }
-    header {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #fff;
-      padding: 20px;
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    header .wrap { max-width: 980px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; }
-    h1 { margin: 0; font-size: 1.5rem; }
-    .sub { opacity: 0.9; font-size: 0.92rem; }
-    main { max-width: 980px; margin: 20px auto; padding: 0 16px 40px; display: grid; gap: 16px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-    }
-    h2 { margin: 0 0 10px; font-size: 1.15rem; }
-    label { display: block; font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
-    input, select, button {
-      width: 100%;
-      padding: 10px 12px;
-      margin-top: 4px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      font-size: 0.95rem;
-    }
-    button {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    button.secondary { background: #334155; }
-    button.done { background: var(--accent-2); }
-    .resource {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      margin-top: 10px;
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-    .tag { font-size: 0.78rem; padding: 2px 8px; border-radius: 999px; background: #e2e8f0; color: #1e293b; }
-    .stats { display: flex; gap: 16px; flex-wrap: wrap; }
-    .stat { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 10px 14px; min-width: 130px; }
-    .stat strong { display: block; font-size: 1.3rem; color: var(--accent); }
-    .badge { background: rgba(255,255,255,0.18); padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
   </style>
 </head>
-<body>
-  <header>
-    <div class="wrap">
-      <div>
-        <h1>LearnHub — SDG 4 Quality Education</h1>
-        <div class="sub">Persistent Student Study Hub (HTML, CSS, JavaScript &amp; localStorage)</div>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container (replaces alert()) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none px-2 sm:px-0"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Brand Logo -->
+        <button onclick="switchView('home')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-blue to-brand-teal flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition">
+            <i class="fa-solid fa-graduation-cap text-lg"></i>
+          </div>
+          <div>
+            <span class="block font-extrabold text-slate-900 text-lg leading-none tracking-tight">LearnHub</span>
+            <span class="block text-[10px] font-semibold uppercase tracking-wider text-brand-teal mt-0.5">SDG 4 • Quality Education</span>
+          </div>
+        </button>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden md:flex items-center gap-1">
+          <button onclick="switchView('home')" data-nav="home" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-brand-blue transition">
+            <i class="fa-solid fa-house mr-1.5 text-xs"></i>Home
+          </button>
+          <button onclick="switchView('library')" data-nav="library" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-brand-blue transition">
+            <i class="fa-solid fa-book-open mr-1.5 text-xs"></i>Study Library
+          </button>
+          <button onclick="switchView('progress')" data-nav="progress" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-brand-blue transition">
+            <i class="fa-solid fa-chart-line mr-1.5 text-xs"></i>Progress & Add
+          </button>
+          <button onclick="switchView('auth')" data-nav="auth" id="nav-auth-btn" class="nav-btn ml-2 px-4 py-2 rounded-lg text-sm font-semibold bg-brand-blue text-white hover:bg-blue-900 transition shadow-sm flex items-center gap-2">
+            <i class="fa-solid fa-user text-xs"></i>
+            <span id="nav-auth-label">Student Login</span>
+          </button>
+        </nav>
+
+        <!-- Mobile Menu Button -->
+        <button id="mobile-menu-toggle" class="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Toggle menu">
+          <i class="fa-solid fa-bars text-xl"></i>
+        </button>
       </div>
-      <div class="badge" id="userBadge">Not signed in</div>
+    </div>
+
+    <!-- Mobile Navigation Dropdown -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1">
+      <button onclick="switchView('home'); toggleMobileMenu()" data-nav="home" class="nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">
+        <i class="fa-solid fa-house mr-2"></i>Home
+      </button>
+      <button onclick="switchView('library'); toggleMobileMenu()" data-nav="library" class="nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">
+        <i class="fa-solid fa-book-open mr-2"></i>Study Library
+      </button>
+      <button onclick="switchView('progress'); toggleMobileMenu()" data-nav="progress" class="nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">
+        <i class="fa-solid fa-chart-line mr-2"></i>Progress & Add
+      </button>
+      <button onclick="switchView('auth'); toggleMobileMenu()" data-nav="auth" class="nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold text-brand-blue hover:bg-blue-50">
+        <i class="fa-solid fa-user mr-2"></i><span id="mobile-auth-label">Student Login</span>
+      </button>
     </div>
   </header>
 
-  <main>
-    <section class="card">
-      <h2>Progress Dashboard</h2>
-      <div class="stats">
-        <div class="stat"><strong id="totalCount">0</strong>Total Resources</div>
-        <div class="stat"><strong id="completedCount">0</strong>Completed</div>
-        <div class="stat"><strong id="percentCount">0%</strong>Completion</div>
-      </div>
-    </section>
+  <!-- Main Content Area -->
+  <main class="flex-1">
 
-    <div class="grid-2">
-      <section class="card">
-        <h2>Student Login / Register</h2>
-        <form id="authForm">
-          <label for="studentName">Student Name</label>
-          <input id="studentName" type="text" placeholder="Aditya Jaiswar" required />
-          <label for="studentEmail">College / Registered Email</label>
-          <input id="studentEmail" type="email" placeholder="2024ce49f@sigce.edu.in" required />
-          <button type="submit" style="margin-top:12px;">Save Profile</button>
-        </form>
-        <button class="secondary" id="clearProfile" style="margin-top:8px;">Clear Profile</button>
-      </section>
+    <!-- ========================================== -->
+    <!-- VIEW 1: HOMEPAGE / HERO                    -->
+    <!-- ========================================== -->
+    <section id="view-home" class="view-section active">
+      <!-- Hero Banner -->
+      <div class="bg-gradient-to-br from-slate-900 via-brand-blue to-teal-900 text-white overflow-hidden relative">
+        <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 24px 24px;"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 relative z-10">
+          <div class="grid lg:grid-cols-12 gap-10 items-center">
+            <div class="lg:col-span-7 space-y-5">
+              <!-- SDG 4 Badge -->
+              <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur border border-white/20 text-xs sm:text-sm font-medium">
+                <span class="px-2 py-0.5 rounded bg-[#c5192d] text-white font-bold text-xs tracking-wide">SDG 4</span>
+                <span class="text-teal-100">United Nations Quality Education</span>
+              </div>
 
-      <section class="card">
-        <h2>Add Study Resource</h2>
-        <form id="resourceForm">
-          <label for="resTitle">Title</label>
-          <input id="resTitle" type="text" placeholder="Automata & Theory of Computation Notes" required />
-          <label for="resSubject">Subject / Track</label>
-          <select id="resSubject">
-            <option value="Computer Engineering">Computer Engineering</option>
-            <option value="Web Development">Web Development</option>
-            <option value="AI & ML">AI &amp; ML</option>
-            <option value="Mathematics">Mathematics</option>
-          </select>
-          <label for="resLink">Resource URL (optional)</label>
-          <input id="resLink" type="url" placeholder="https://example.com/notes" />
-          <button type="submit" style="margin-top:12px;">Add to Library</button>
-        </form>
-      </section>
-    </div>
+              <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+                Free, Structured Study Resources for <span class="text-teal-300">Every Student.</span>
+              </h1>
 
-    <section class="card">
-      <h2>Study Library</h2>
-      <div class="grid-2">
-        <input id="searchInput" type="search" placeholder="Search by title..." />
-        <select id="filterSubject">
-          <option value="ALL">All Subjects</option>
-          <option value="Computer Engineering">Computer Engineering</option>
-          <option value="Web Development">Web Development</option>
-          <option value="AI & ML">AI &amp; ML</option>
-          <option value="Mathematics">Mathematics</option>
-        </select>
-      </div>
-      <div id="resourceList"></div>
-    </section>
-  </main>
+              <p class="text-sm sm:text-lg text-slate-200 max-w-2xl leading-relaxed">
+                <strong>Problem:</strong> Quality notes and tutorials are scattered or locked behind paid courses. <strong>Solution:</strong> LearnHub brings verified, free learning paths for Web Dev, DSA, AI/ML, and Math into one persistent dashboard—saved automatically in your browser.
+              </p>
 
-  <script>
-    const KEYS = {
-      user: 'learnhub_sdg4_user_v1',
-      resources: 'learnhub_sdg4_resources_v1'
-    };
+              <div class="flex flex-wrap gap-3 pt-2">
+                <button onclick="switchView('library')" class="px-6 py-3 rounded-xl bg-teal-400 hover:bg-teal-300 text-slate-950 font-bold text-sm sm:text-base shadow-lg shadow-teal-950/30 transition flex items-center gap-2">
+                  <span>Start Learning</span>
+                  <i class="fa-solid fa-arrow-right"></i>
+                </button>
+                <button onclick="switchView('auth')" class="px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm sm:text-base border border-white/20 transition flex items-center gap-2">
+                  <i class="fa-solid fa-user-plus"></i>
+                  <span>Student Account</span>
+                </button>
+              </div>
+            </div>
 
-    const defaultResources = [
-      { id: 1, title: 'SDG 4 Overview & Digital Literacy Guide', subject: 'Web Development', link: '', done: true },
-      { id: 2, title: 'HTML, CSS & JS Persistence Checklist', subject: 'Web Development', link: '', done: false },
-      { id: 3, title: 'Core CS Revision Sheet', subject: 'Computer Engineering', link: '', done: false }
-    ];
-
-    function loadResources() {
-      const raw = localStorage.getItem(KEYS.resources);
-      if (!raw) {
-        localStorage.setItem(KEYS.resources, JSON.stringify(defaultResources));
-        return [...defaultResources];
-      }
-      try { return JSON.parse(raw); } catch { return [...defaultResources]; }
-    }
-
-    function saveResources(items) {
-      localStorage.setItem(KEYS.resources, JSON.stringify(items));
-    }
-
-    function renderUser() {
-      const raw = localStorage.getItem(KEYS.user);
-      const badge = document.getElementById('userBadge');
-      if (!raw) {
-        badge.textContent = 'Not signed in';
-        return;
-      }
-      try {
-        const u = JSON.parse(raw);
-        badge.textContent = `${u.name} (${u.email})`;
-        document.getElementById('studentName').value = u.name || '';
-        document.getElementById('studentEmail').value = u.email || '';
-      } catch {
-        badge.textContent = 'Not signed in';
-      }
-    }
-
-    function render() {
-      const items = loadResources();
-      const q = document.getElementById('searchInput').value.trim().toLowerCase();
-      const subj = document.getElementById('filterSubject').value;
-
-      const filtered = items.filter(r => {
-        const matchText = !q || r.title.toLowerCase().includes(q);
-        const matchSubj = subj === 'ALL' || r.subject === subj;
-        return matchText && matchSubj;
-      });
-
-      const list = document.getElementById('resourceList');
-      list.innerHTML = filtered.length ? '' : '<p style="color:#64748b;margin-top:12px;">No matching resources.</p>';
-
-      filtered.forEach(r => {
-        const div = document.createElement('div');
-        div.className = 'resource';
-        div.innerHTML = `
-          <div>
-            <strong>${r.title}</strong>
-            <div style="margin-top:4px;">
-              <span class="tag">${r.subject}</span>
-              <span class="tag">${r.done ? 'Completed' : 'In Progress'}</span>
-              ${r.link ? `<a href="${r.link}" target="_blank" rel="noopener" style="margin-left:8px;font-size:0.85rem;">Open Link</a>` : ''}
+            <!-- Hero Live Preview Card -->
+            <div class="lg:col-span-5">
+              <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4">
+                <div class="flex items-center justify-between border-b border-white/15 pb-3">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-teal-400/20 text-teal-300 flex items-center justify-center">
+                      <i class="fa-solid fa-database text-lg"></i>
+                    </div>
+                    <div>
+                      <p class="font-bold text-sm">Persistent Learning State</p>
+                      <p class="text-xs text-slate-300">Auto-saved via localStorage</p>
+                    </div>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-semibold">Live</span>
+                </div>
+                <div class="space-y-3">
+                  <div class="bg-slate-900/40 rounded-xl p-3.5 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                      <i class="fa-solid fa-user-check text-teal-300"></i>
+                      <span class="text-sm font-medium">Account Status</span>
+                    </div>
+                    <span id="hero-user-status" class="text-xs text-emerald-300 font-semibold">Guest Mode</span>
+                  </div>
+                  <div class="bg-slate-900/40 rounded-xl p-3.5 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                      <i class="fa-solid fa-check-double text-emerald-400"></i>
+                      <span class="text-sm font-medium">Topics Completed</span>
+                    </div>
+                    <span id="hero-done-count" class="text-xs text-teal-200 font-semibold">0 / 12</span>
+                  </div>
+                  <div class="bg-slate-900/40 rounded-xl p-3.5">
+                    <div class="flex justify-between text-xs mb-1.5">
+                      <span class="text-slate-300">Overall Course Progress</span>
+                      <span id="hero-mini-pct" class="font-bold text-teal-300">0%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                      <div id="hero-mini-bar" class="h-full bg-gradient-to-r from-teal-400 to-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
-          <div style="display:flex;gap:8px;min-width:190px;">
-            <button class="${r.done ? 'secondary' : 'done'}" onclick="toggleDone(${r.id})">${r.done ? 'Undo' : 'Mark Done'}</button>
-            <button class="secondary" onclick="removeRes(${r.id})">Delete</button>
-          </div>
-        `;
-        list.appendChild(div);
-      });
+        </div>
+      </div>
 
-      const doneCount = items.filter(x => x.done).length;
-      const pct = items.length ? Math.round((doneCount / items.length) * 100) : 0;
-      document.getElementById('totalCount').textContent = items.length;
-      document.getElementById('completedCount').textContent = doneCount;
-      document.getElementById('percentCount').textContent = pct + '%';
+      <!-- Live Dynamic Stats Strip -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl p-5 shadow-md border border-slate-100 text-center">
+            <p class="text-2xl sm:text-3xl font-extrabold text-brand-blue" id="stat-total-resources">12</p>
+            <p class="text-xs sm:text-sm text-slate-500 font-medium mt-1">Total Study Resources</p>
+          </div>
+          <div class="bg-white rounded-2xl p-5 shadow-md border border-slate-100 text-center">
+            <p class="text-2xl sm:text-3xl font-extrabold text-brand-teal" id="stat-completed-topics">0</p>
+            <p class="text-xs sm:text-sm text-slate-500 font-medium mt-1">Completed Topics</p>
+          </div>
+          <div class="bg-white rounded-2xl p-5 shadow-md border border-slate-100 text-center">
+            <p class="text-lg sm:text-xl font-extrabold text-emerald-600 truncate pt-1" id="stat-user-status">Guest</p>
+            <p class="text-xs sm:text-sm text-slate-500 font-medium mt-1">Registered User Status</p>
+          </div>
+          <div class="bg-white rounded-2xl p-5 shadow-md border border-slate-100 text-center">
+            <p class="text-2xl sm:text-3xl font-extrabold text-brand-sdg">SDG 4</p>
+            <p class="text-xs sm:text-sm text-slate-500 font-medium mt-1">Quality Education</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Why LearnHub Section -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-teal">How It Works</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1.5">Built for Focused, Accessible Self-Study</h2>
+          <p class="text-slate-600 mt-2 text-sm sm:text-base">Every action you take—account creation, topic completion, and added resources—persists across page refreshes.</p>
+        </div>
+        <div class="grid md:grid-cols-3 gap-6">
+          <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md transition">
+            <div class="w-12 h-12 rounded-xl bg-blue-50 text-brand-blue flex items-center justify-center mb-4">
+              <i class="fa-solid fa-folder-tree text-xl"></i>
+            </div>
+            <h3 class="font-bold text-slate-900 text-lg">Categorized Library</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">Search and filter free study materials across Web Dev, DSA, AI/ML, and Math with clear difficulty badges.</p>
+          </div>
+          <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md transition">
+            <div class="w-12 h-12 rounded-xl bg-teal-50 text-brand-teal flex items-center justify-center mb-4">
+              <i class="fa-solid fa-list-check text-xl"></i>
+            </div>
+            <h3 class="font-bold text-slate-900 text-lg">Persistent Progress</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">Toggle topics as completed to update overall and subject-wise progress bars immediately and save them locally.</p>
+          </div>
+          <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md transition">
+            <div class="w-12 h-12 rounded-xl bg-rose-50 text-brand-sdg flex items-center justify-center mb-4">
+              <i class="fa-solid fa-hand-holding-heart text-xl"></i>
+            </div>
+            <h3 class="font-bold text-slate-900 text-lg">Community Contributions</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">Add free notes, PDFs, or video links via the recommendation form and see them instantly in the library.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 2: STUDENT REGISTRATION & LOGIN       -->
+    <!-- ========================================== -->
+    <section id="view-auth" class="view-section py-10 sm:py-16 px-4">
+      <div class="max-w-md mx-auto bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-brand-blue to-brand-teal p-6 text-white text-center">
+          <div class="w-12 h-12 mx-auto rounded-2xl bg-white/15 flex items-center justify-center mb-3">
+            <i class="fa-solid fa-user-graduate text-2xl"></i>
+          </div>
+          <h2 class="text-xl font-bold" id="auth-heading">Student Login</h2>
+          <p class="text-xs text-teal-100 mt-1">Accounts & sessions persist in localStorage</p>
+        </div>
+
+        <!-- Tabs -->
+        <div id="auth-tabs" class="flex border-b border-slate-200">
+          <button onclick="setAuthMode('login')" id="tab-login" class="flex-1 py-3 text-sm font-semibold border-b-2 border-brand-blue text-brand-blue transition">Login</button>
+          <button onclick="setAuthMode('register')" id="tab-register" class="flex-1 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition">Register</button>
+        </div>
+
+        <!-- Form Body -->
+        <div class="p-6">
+          <!-- Logged In State -->
+          <div id="logged-in-panel" class="hidden text-center space-y-4 py-4">
+            <div class="w-16 h-16 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl font-bold shadow-inner">
+              <i class="fa-solid fa-check"></i>
+            </div>
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-emerald-600">Signed In</p>
+              <p class="text-xl font-bold text-slate-900 mt-1" id="active-user-name">Student</p>
+              <p class="text-sm text-slate-500" id="active-user-email">student@learnhub.edu</p>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-3 text-xs text-slate-600 border border-slate-100">
+              Your profile and learning progress are saved in this browser and will remain after refreshing.
+            </div>
+            <div class="flex gap-2 justify-center pt-2">
+              <button onclick="switchView('library')" class="px-5 py-2.5 rounded-xl bg-brand-blue text-white text-sm font-semibold hover:bg-blue-900 transition shadow-sm">Open Library</button>
+              <button onclick="handleLogout()" class="px-5 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold hover:bg-slate-200 transition">Log Out</button>
+            </div>
+          </div>
+
+          <!-- Login / Register Form -->
+          <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+            <div id="register-name-field" class="hidden">
+              <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Full Name</label>
+              <input type="text" id="auth-name" placeholder="e.g., Aditya Jaiswar" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-teal focus:border-brand-teal outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Email Address</label>
+              <input type="email" id="auth-email" required placeholder="student@college.edu" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-teal focus:border-brand-teal outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Password</label>
+              <input type="password" id="auth-password" required minlength="4" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-teal focus:border-brand-teal outline-none" />
+            </div>
+            <p id="auth-error" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 font-medium"></p>
+            <button type="submit" id="auth-submit-btn" class="w-full py-2.5 rounded-xl bg-brand-blue hover:bg-blue-900 text-white font-semibold text-sm shadow-sm transition">
+              Sign In to LearnHub
+            </button>
+            <p class="text-[11px] text-center text-slate-400">
+              Registered accounts: <span id="registered-count" class="font-semibold text-slate-600">0</span> • Stored locally in browser.
+            </p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 3: STUDY LIBRARY (CATEGORIZED)        -->
+    <!-- ========================================== -->
+    <section id="view-library" class="view-section max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-teal">Categorized Resources</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Study Library</h2>
+          <p class="text-sm text-slate-600 mt-1">Browse free structured materials and mark topics complete to save your progress.</p>
+        </div>
+        <!-- Search Input -->
+        <div class="relative w-full md:w-72">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+          <input type="text" id="library-search" oninput="renderLibrary()" placeholder="Search title, topic, difficulty..." class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-brand-teal focus:border-brand-teal outline-none" />
+        </div>
+      </div>
+
+      <!-- Subject Filter Pills -->
+      <div class="flex flex-wrap gap-2 mb-6" id="subject-filters">
+        <button onclick="setSubjectFilter('All')" data-subject="All" class="filter-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-brand-blue text-white shadow-sm transition">All</button>
+        <button onclick="setSubjectFilter('Web Dev')" data-subject="Web Dev" class="filter-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">Web Dev</button>
+        <button onclick="setSubjectFilter('DSA')" data-subject="DSA" class="filter-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">DSA</button>
+        <button onclick="setSubjectFilter('AI/ML')" data-subject="AI/ML" class="filter-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">AI/ML</button>
+        <button onclick="setSubjectFilter('Math')" data-subject="Math" class="filter-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">Math</button>
+      </div>
+
+      <!-- Resource Cards Grid -->
+      <div id="library-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Populated dynamically via JS -->
+      </div>
+      <div id="library-empty" class="hidden text-center py-12 bg-white rounded-2xl border border-dashed border-slate-300">
+        <i class="fa-solid fa-folder-open text-3xl text-slate-300 mb-2"></i>
+        <p class="text-slate-600 font-medium">No matching study materials found.</p>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 4: PROGRESS DASHBOARD & ADD RESOURCE  -->
+    <!-- ========================================== -->
+    <section id="view-progress" class="view-section max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-teal">Dashboard & Contributions</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Progress Dashboard & Recommend Resource</h2>
+          <p class="text-sm text-slate-600 mt-1">Visual tracking saved in localStorage plus a form to add new free study materials.</p>
+        </div>
+        <!-- Subtle Reset Demo Data button -->
+        <button onclick="openResetConfirm()" class="self-start sm:self-auto px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-slate-500 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+          <i class="fa-solid fa-rotate-left"></i>
+          <span>Reset Demo Data</span>
+        </button>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-6 items-start">
+        <!-- Left Column: Visual Progress Dashboard -->
+        <div class="lg:col-span-7 space-y-6">
+          <!-- Overall Progress Card -->
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="font-bold text-slate-900 text-lg">Overall Completion</h3>
+                <p class="text-xs text-slate-500">Updates instantly and persists across refreshes</p>
+              </div>
+              <span id="overall-pct-badge" class="text-2xl font-extrabold text-brand-teal">0%</span>
+            </div>
+            <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden">
+              <div id="overall-progress-bar" class="h-full bg-gradient-to-r from-brand-blue to-brand-teal rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <div class="flex justify-between text-xs text-slate-500 font-medium mt-2">
+              <span id="completed-count-text">0 of 12 topics completed</span>
+              <span id="remaining-count-text">12 remaining</span>
+            </div>
+
+            <!-- Subject-wise Breakdown -->
+            <div id="subject-breakdown" class="grid sm:grid-cols-2 gap-4 mt-6 pt-5 border-t border-slate-100">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Interactive Checklist -->
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-slate-900 text-base mb-4">Quick Topic Checklist</h3>
+            <div id="progress-checklist" class="space-y-2 max-h-96 overflow-y-auto pr-1">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Recommend / Add Free Resource Form -->
+        <div class="lg:col-span-5">
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm sticky top-24">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-10 h-10 rounded-xl bg-teal-50 text-brand-teal flex items-center justify-center">
+                <i class="fa-solid fa-cloud-arrow-up text-lg"></i>
+              </div>
+              <div>
+                <h3 class="font-bold text-slate-900 text-lg">Recommend / Add Free Resource</h3>
+                <p class="text-xs text-slate-500">Adds directly to Study Library & saves locally</p>
+              </div>
+            </div>
+
+            <form id="submit-resource-form" onsubmit="handleResourceSubmit(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Resource Title</label>
+                <input type="text" id="res-title" required placeholder="e.g., Dynamic Programming Cheat Sheet" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-teal focus:border-brand-teal outline-none" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Subject</label>
+                  <select id="res-subject" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-brand-teal outline-none">
+                    <option value="Web Dev">Web Dev</option>
+                    <option value="DSA">DSA</option>
+                    <option value="AI/ML">AI/ML</option>
+                    <option value="Math">Math</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Difficulty</label>
+                  <select id="res-difficulty" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-brand-teal outline-none">
+                    <option value="Beginner">Beginner</option>
+                    <option value="Intermediate">Intermediate</option>
+                    <option value="Advanced">Advanced</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Type / Format</label>
+                <select id="res-type" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-brand-teal outline-none">
+                  <option value="Notes">Notes</option>
+                  <option value="PDF">PDF</option>
+                  <option value="Video">Video</option>
+                  <option value="Interactive">Interactive</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Resource Link (URL)</label>
+                <input type="url" id="res-url" required placeholder="https://example.com/study-guide" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-teal focus:border-brand-teal outline-none" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Description</label>
+                <textarea id="res-desc" rows="2" placeholder="Briefly describe what students will learn..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-teal focus:border-brand-teal outline-none"></textarea>
+              </div>
+
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-teal hover:bg-teal-700 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-plus"></i>
+                <span>Add Resource to Library</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Custom Reset Confirmation Modal (never uses confirm()) -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
+        <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+      </div>
+      <div class="text-center">
+        <h3 class="text-lg font-bold text-slate-900">Reset Demo Data?</h3>
+        <p class="text-sm text-slate-600 mt-1">This will restore the default 12 study resources, clear completed checkboxes, and sign you out.</p>
+      </div>
+      <div class="flex gap-3 pt-2">
+        <button onclick="closeResetConfirm()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">Cancel</button>
+        <button onclick="executeResetDemoData()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition">Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-400 text-xs sm:text-sm py-6 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <p><span class="font-bold text-white">LearnHub</span> – Free Structured Study Platform (Capstone Project)</p>
+      <p class="flex items-center gap-2">
+        <span class="px-2 py-0.5 rounded bg-[#c5192d] text-white font-bold text-[10px]">SDG 4</span>
+        <span>Quality Education for All</span>
+      </p>
+    </div>
+  </footer>
+
+  <!-- Application JavaScript with Full localStorage Persistence -->
+  <script>
+    const STORAGE_KEYS = {
+      RESOURCES: 'learnhub_v2_resources',
+      USERS: 'learnhub_v2_users',
+      CURRENT_USER: 'learnhub_v2_current_user'
+    };
+
+    const subjectsList = ['Web Dev', 'DSA', 'AI/ML', 'Math'];
+
+    // Default seed study resources
+    const defaultResources = [
+      { id: 1, title: "HTML5 & Semantic Structure Guide", subject: "Web Dev", difficulty: "Beginner", type: "Notes", desc: "Clean reference covering semantic tags, forms, and accessible web layouts.", url: "https://developer.mozilla.org/en-US/docs/Learn/HTML", completed: true },
+      { id: 2, title: "Modern CSS Flexbox & Grid Cheatsheet", subject: "Web Dev", difficulty: "Beginner", type: "PDF", desc: "Visual layout guide to building responsive mobile-first web pages quickly.", url: "https://developer.mozilla.org/en-US/docs/Learn/CSS", completed: true },
+      { id: 3, title: "JavaScript ES6+ & Async Programming", subject: "Web Dev", difficulty: "Intermediate", type: "Video", desc: "Promises, async/await, arrow functions, and DOM manipulation explained clearly.", url: "https://javascript.info/", completed: false },
+      { id: 4, title: "Arrays, Linked Lists & Stacks Notes", subject: "DSA", difficulty: "Beginner", type: "Notes", desc: "Core linear data structures with time complexity comparisons and examples.", url: "https://www.geeksforgeeks.org/data-structures/", completed: true },
+      { id: 5, title: "Binary Trees & Graph Traversal PDF", subject: "DSA", difficulty: "Intermediate", type: "PDF", desc: "Step-by-step BFS, DFS, and tree balancing diagrams for exam prep.", url: "https://cp-algorithms.com/", completed: false },
+      { id: 6, title: "Dynamic Programming Patterns", subject: "DSA", difficulty: "Advanced", type: "Interactive", desc: "Master memoization, tabulation, knapsack, and optimal substructure problems.", url: "https://visualgo.net/", completed: false },
+      { id: 7, title: "Python for Machine Learning Basics", subject: "AI/ML", difficulty: "Beginner", type: "Notes", desc: "NumPy, Pandas, and Matplotlib fundamentals for data preprocessing.", url: "https://scikit-learn.org/stable/tutorial/", completed: false },
+      { id: 8, title: "Supervised Learning & Regression Guide", subject: "AI/ML", difficulty: "Intermediate", type: "PDF", desc: "Linear regression, logistic regression, decision trees, and model evaluation.", url: "https://developers.google.com/machine-learning/crash-course", completed: false },
+      { id: 9, title: "Neural Networks & Deep Learning Intro", subject: "AI/ML", difficulty: "Advanced", type: "Video", desc: "Backpropagation, activation functions, and CNN basics explained visually.", url: "https://www.3blue1brown.com/topics/neural-networks", completed: false },
+      { id: 10, title: "Discrete Mathematics Logic & Sets", subject: "Math", difficulty: "Beginner", type: "Notes", desc: "Propositional logic, truth tables, set theory, and relations summary.", url: "https://discrete.openmathbooks.org/", completed: false },
+      { id: 11, title: "Linear Algebra Matrices & Eigenvalues", subject: "Math", difficulty: "Intermediate", type: "PDF", desc: "Solved engineering math examples for determinants and transformations.", url: "https://www.khanacademy.org/math/linear-algebra", completed: false },
+      { id: 12, title: "Probability & Statistics for CS", subject: "Math", difficulty: "Intermediate", type: "Video", desc: "Bayes theorem, distributions, expectation, and variance explained simply.", url: "https://www.khanacademy.org/math/statistics-probability", completed: false }
+    ];
+
+    // Safe localStorage loaders
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (err) {
+        return fallback;
+      }
     }
 
-    window.toggleDone = function(id) {
-      const items = loadResources().map(r => r.id === id ? { ...r, done: !r.done } : r);
-      saveResources(items);
-      render();
-    };
+    let resources = loadJSON(STORAGE_KEYS.RESOURCES, defaultResources.map(item => ({ ...item })));
+    let users = loadJSON(STORAGE_KEYS.USERS, []);
+    let currentUser = loadJSON(STORAGE_KEYS.CURRENT_USER, null);
+    let activeSubject = 'All';
+    let authMode = 'login';
 
-    window.removeRes = function(id) {
-      const items = loadResources().filter(r => r.id !== id);
-      saveResources(items);
-      render();
-    };
+    function saveResources() {
+      localStorage.setItem(STORAGE_KEYS.RESOURCES, JSON.stringify(resources));
+    }
+    function saveUsers() {
+      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+    }
+    function saveCurrentUser() {
+      if (currentUser) {
+        localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(currentUser));
+      } else {
+        localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
+      }
+    }
 
-    document.getElementById('authForm').addEventListener('submit', e => {
+    // Toast notification helper
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bg = type === 'success' ? 'bg-emerald-600' : type === 'warning' ? 'bg-rose-600' : 'bg-brand-blue';
+      const icon = type === 'success' ? 'fa-circle-check' : type === 'warning' ? 'fa-circle-exclamation' : 'fa-circle-info';
+      toast.className = `${bg} text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 pointer-events-auto transition-all duration-300`;
+      toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    // Navigation view switcher
+    function switchView(viewName) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.nav === viewName && btn.dataset.nav !== 'auth') {
+          btn.classList.add('bg-blue-50', 'text-brand-blue');
+        } else if (btn.dataset.nav !== 'auth') {
+          btn.classList.remove('bg-blue-50', 'text-brand-blue');
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (viewName === 'library') renderLibrary();
+      if (viewName === 'progress') renderProgress();
+      if (viewName === 'auth') updateAuthUI();
+      updateHomeStats();
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+    document.getElementById('mobile-menu-toggle').addEventListener('click', toggleMobileMenu);
+
+    // Filter pills handler
+    function setSubjectFilter(subject) {
+      activeSubject = subject;
+      document.querySelectorAll('.filter-pill').forEach(pill => {
+        if (pill.dataset.subject === subject) {
+          pill.className = 'filter-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-brand-blue text-white shadow-sm transition';
+        } else {
+          pill.className = 'filter-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition';
+        }
+      });
+      renderLibrary();
+    }
+
+    // Badge helpers
+    function getTypeBadge(type) {
+      if (type === 'PDF') return { cls: 'bg-rose-50 text-rose-700 border-rose-100', icon: 'fa-file-pdf' };
+      if (type === 'Video') return { cls: 'bg-indigo-50 text-indigo-700 border-indigo-100', icon: 'fa-circle-play' };
+      if (type === 'Interactive') return { cls: 'bg-purple-50 text-purple-700 border-purple-100', icon: 'fa-laptop-code' };
+      return { cls: 'bg-teal-50 text-teal-700 border-teal-100', icon: 'fa-file-lines' };
+    }
+
+    function getDifficultyBadge(difficulty) {
+      if (difficulty === 'Advanced') return 'bg-rose-100 text-rose-800';
+      if (difficulty === 'Intermediate') return 'bg-amber-100 text-amber-800';
+      return 'bg-emerald-100 text-emerald-800';
+    }
+
+    // Render Library Grid
+    function renderLibrary() {
+      const grid = document.getElementById('library-grid');
+      const empty = document.getElementById('library-empty');
+      const query = (document.getElementById('library-search').value || '').toLowerCase().trim();
+
+      const filtered = resources.filter(r => {
+        const matchSub = activeSubject === 'All' || r.subject === activeSubject;
+        const matchQuery = !query ||
+          r.title.toLowerCase().includes(query) ||
+          r.desc.toLowerCase().includes(query) ||
+          r.subject.toLowerCase().includes(query) ||
+          r.difficulty.toLowerCase().includes(query) ||
+          r.type.toLowerCase().includes(query);
+        return matchSub && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(r => {
+        const typeBadge = getTypeBadge(r.type);
+        const diffCls = getDifficultyBadge(r.difficulty);
+        return `
+          <div class="bg-white rounded-2xl p-5 border ${r.completed ? 'border-emerald-300 bg-emerald-50/20' : 'border-slate-200'} shadow-sm hover:shadow-md transition flex flex-col justify-between">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-1.5">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${typeBadge.cls}">
+                    <i class="fa-solid ${typeBadge.icon}"></i>${r.type}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide ${diffCls}">
+                    ${r.difficulty}
+                  </span>
+                </div>
+                <span class="text-[11px] font-semibold text-slate-500">${r.subject}</span>
+              </div>
+              <h3 class="font-bold text-slate-900 text-base leading-snug">${r.title}</h3>
+              <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">${r.desc}</p>
+            </div>
+            <div class="flex items-center justify-between gap-2 mt-5 pt-4 border-t border-slate-100">
+              <a href="${r.url}" target="_blank" rel="noopener noreferrer" class="text-xs sm:text-sm font-semibold text-brand-blue hover:text-brand-teal flex items-center gap-1.5 transition">
+                <span>Open Link</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
+              </a>
+              <button onclick="toggleComplete(${r.id})" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 ${r.completed ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                <i class="fa-solid ${r.completed ? 'fa-circle-check' : 'fa-regular fa-circle'}"></i>
+                <span>${r.completed ? 'Completed' : 'Mark as Completed'}</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Toggle topic completion & persist
+    function toggleComplete(id) {
+      const item = resources.find(r => r.id === id);
+      if (!item) return;
+      item.completed = !item.completed;
+      saveResources();
+      renderLibrary();
+      renderProgress();
+      updateHomeStats();
+      showToast(item.completed ? `Marked complete: ${item.title}` : `Marked incomplete: ${item.title}`, item.completed ? 'success' : 'info');
+    }
+
+    // Render Progress Dashboard & Checklist
+    function renderProgress() {
+      const total = resources.length;
+      const done = resources.filter(r => r.completed).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById('overall-pct-badge').textContent = `${pct}%`;
+      document.getElementById('overall-progress-bar').style.width = `${pct}%`;
+      document.getElementById('completed-count-text').textContent = `${done} of ${total} topics completed`;
+      document.getElementById('remaining-count-text').textContent = `${total - done} remaining`;
+
+      const breakdownEl = document.getElementById('subject-breakdown');
+      breakdownEl.innerHTML = subjectsList.map(sub => {
+        const subItems = resources.filter(r => r.subject === sub);
+        const subDone = subItems.filter(r => r.completed).length;
+        const subPct = subItems.length ? Math.round((subDone / subItems.length) * 100) : 0;
+        return `
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-100">
+            <div class="flex justify-between items-center text-xs font-semibold text-slate-800 mb-1.5">
+              <span>${sub}</span>
+              <span class="text-brand-teal">${subPct}%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full bg-brand-teal rounded-full transition-all duration-500" style="width: ${subPct}%"></div>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1">${subDone}/${subItems.length} completed</p>
+          </div>
+        `;
+      }).join('');
+
+      const checklistEl = document.getElementById('progress-checklist');
+      checklistEl.innerHTML = resources.map(r => `
+        <label class="flex items-center justify-between gap-3 p-3 rounded-xl border ${r.completed ? 'bg-emerald-50/60 border-emerald-200' : 'bg-white border-slate-200'} hover:bg-slate-50 cursor-pointer transition">
+          <div class="flex items-center gap-3 min-w-0">
+            <input type="checkbox" ${r.completed ? 'checked' : ''} onchange="toggleComplete(${r.id})" class="w-4 h-4 accent-brand-teal rounded cursor-pointer flex-shrink-0" />
+            <div class="min-w-0">
+              <p class="text-sm font-medium ${r.completed ? 'line-through text-slate-500' : 'text-slate-800'} truncate">${r.title}</p>
+              <p class="text-[11px] text-slate-400">${r.subject} • ${r.difficulty} • ${r.type}</p>
+            </div>
+          </div>
+        </label>
+      `).join('');
+    }
+
+    // Update Home / Hero live stats
+    function updateHomeStats() {
+      const total = resources.length;
+      const done = resources.filter(r => r.completed).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById('stat-total-resources').textContent = total;
+      document.getElementById('stat-completed-topics').textContent = done;
+      document.getElementById('hero-done-count').textContent = `${done} / ${total}`;
+      document.getElementById('hero-mini-pct').textContent = `${pct}%`;
+      document.getElementById('hero-mini-bar').style.width = `${pct}%`;
+
+      const statusText = currentUser ? `Welcome, ${currentUser.name.split(' ')[0]}` : 'Guest Mode';
+      document.getElementById('hero-user-status').textContent = statusText;
+      document.getElementById('stat-user-status').textContent = currentUser ? currentUser.name.split(' ')[0] : 'Guest';
+    }
+
+    // Recommend / Add New Resource form handler
+    function handleResourceSubmit(e) {
       e.preventDefault();
-      const user = {
-        name: document.getElementById('studentName').value.trim(),
-        email: document.getElementById('studentEmail').value.trim()
-      };
-      localStorage.setItem(KEYS.user, JSON.stringify(user));
-      renderUser();
-    });
+      const title = document.getElementById('res-title').value.trim();
+      const subject = document.getElementById('res-subject').value;
+      const difficulty = document.getElementById('res-difficulty').value;
+      const type = document.getElementById('res-type').value;
+      const url = document.getElementById('res-url').value.trim();
+      const desc = document.getElementById('res-desc').value.trim() || `Community-recommended free ${type.toLowerCase()} resource for ${subject}.`;
 
-    document.getElementById('clearProfile').addEventListener('click', () => {
-      localStorage.removeItem(KEYS.user);
-      document.getElementById('studentName').value = '';
-      document.getElementById('studentEmail').value = '';
-      renderUser();
-    });
-
-    document.getElementById('resourceForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const items = loadResources();
-      items.unshift({
+      const newResource = {
         id: Date.now(),
-        title: document.getElementById('resTitle').value.trim(),
+        title,
+        subject,
+        difficulty,
+        type,
+        desc,
+        url,
+        completed: false
+      };
+
+      resources.unshift(newResource);
+      saveResources();
+      e.target.reset();
+      renderProgress();
+      renderLibrary();
+      updateHomeStats();
+      showToast(`Added "${title}" to ${subject}!`);
+    }
+
+    // Auth Mode Switching
+    function setAuthMode(mode) {
+      authMode = mode;
+      const isReg = mode === 'register';
+      document.getElementById('auth-error').classList.add('hidden');
+      document.getElementById('register-name-field').classList.toggle('hidden', !isReg);
+      document.getElementById('auth-name').required = isReg;
+      document.getElementById('auth-heading').textContent = isReg ? 'Create Student Account' : 'Student Login';
+      document.getElementById('auth-submit-btn').textContent = isReg ? 'Register & Start Learning' : 'Sign In to LearnHub';
+      document.getElementById('tab-login').className = isReg
+        ? 'flex-1 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition'
+        : 'flex-1 py-3 text-sm font-semibold border-b-2 border-brand-blue text-brand-blue transition';
+      document.getElementById('tab-register').className = isReg
+        ? 'flex-1 py-3 text-sm font-semibold border-b-2 border-brand-blue text-brand-blue transition'
+        : 'flex-1 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition';
+    }
+
+    // Auth Form Submit (persistent multi-user localStorage)
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim().toLowerCase();
+      const password = document.getElementById('auth-password').value;
+      const nameInput = document.getElementById('auth-name').value.trim();
+      const errorEl = document.getElementById('auth-error');
+      errorEl.classList.add('hidden');
+
+      if (authMode === 'register') {
+        const exists = users.find(u => u.email === email);
+        if (exists) {
+          errorEl.textContent = 'An account with this email already exists. Please log in.';
+          errorEl.classList.remove('hidden');
+          return;
+        }
+        const newUser = { name: nameInput || email.split('@')[0], email, password };
+        users.push(newUser);
+        saveUsers();
+        currentUser = { name: newUser.name, email: newUser.email };
+        saveCurrentUser();
+        e.target.reset();
+        updateAuthUI();
+        updateHomeStats();
+        showToast(`Account created! Welcome, ${currentUser.name}!`);
+      } else {
+        const found = users.find(u => u.email === email && u.password === password);
+        if (!found) {
+          if (users.length === 0) {
+            errorEl.textContent = 'No registered account found yet. Please switch to the Register tab first.';
+          } else {
+            errorEl.textContent = 'Invalid email or password. Please try again.';
+          }
+          errorEl.classList.remove('hidden');
+          return;
+        }
+        currentUser = { name: found.name, email: found.email };
+        saveCurrentUser();
+        e.target.reset();
+        updateAuthUI();
+        updateHomeStats();
+        showToast(`Welcome back, ${currentUser.name}!`);
+      }
+    }
+
+    function handleLogout() {
+      currentUser = null;
+      saveCurrentUser();
+      updateAuthUI();
+      updateHomeStats();
+      showToast('Logged out successfully.', 'info');
+    }
+
+    function updateAuthUI() {
+      const form = document.getElementById('auth-form');
+      const tabs = document.getElementById('auth-tabs');
+      const panel = document.getElementById('logged-in-panel');
+      const navLabel = document.getElementById('nav-auth-label');
+      const mobLabel = document.getElementById('mobile-auth-label');
+      document.getElementById('registered-count').textContent = users.length;
+
+      if (currentUser) {
+        form.classList.add('hidden');
+        tabs.classList.add('hidden');
+        panel.classList.remove('hidden');
+        document.getElementById('active-user-name').textContent = currentUser.name;
+        document.getElementById('active-user-email').textContent = currentUser.email;
+        navLabel.textContent = `Hi, ${currentUser.name.split(' ')[0]}`;
+        mobLabel.textContent = `Hi, ${currentUser.name}`;
+      } else {
+        form.classList.remove('hidden');
+        tabs.classList.remove('hidden');
+        panel.classList.add('hidden');
+        navLabel.textContent = 'Student Login';
+        mobLabel.textContent = 'Student Login';
+      }
+    }
+
+    // Reset Demo Data modal handlers
+    function openResetConfirm() {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+    function closeResetConfirm() {
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+    function executeResetDemoData() {
+      localStorage.removeItem(STORAGE_KEYS.RESOURCES);
+      localStorage.removeItem(STORAGE_KEYS.USERS);
+      localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
+      resources = defaultResources.map(item => ({ ...item }));
+      users = [];
+      currentUser = null;
+      activeSubject = 'All';
+      setSubjectFilter('All');
+      updateAuthUI();
+      renderProgress();
+      updateHomeStats();
+      closeResetConfirm();
+      showToast('Demo data has been reset to defaults.', 'info');
+    }
+
+    // Initialize app on page load
+    window.addEventListener('DOMContentLoaded', () => {
+      updateAuthUI();
+      updateHomeStats();
+      renderLibrary();
+      renderProgress();
+    });
+  </script>
+</body>
+</html>
+```title: document.getElementById('resTitle').value.trim(),
         subject: document.getElementById('resSubject').value,
         link: document.getElementById('resLink').value.trim(),
         done: false
