@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LearnHub — SDG 4 Quality Education</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --accent: #1d4ed8;
+      --accent-2: #0f766e;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      padding: 20px;
+    }
+    header .wrap { max-width: 980px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; }
+    h1 { margin: 0; font-size: 1.5rem; }
+    .sub { opacity: 0.9; font-size: 0.92rem; }
+    main { max-width: 980px; margin: 20px auto; padding: 0 16px 40px; display: grid; gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    h2 { margin: 0 0 10px; font-size: 1.15rem; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
+    input, select, button {
+      width: 100%;
+      padding: 10px 12px;
+      margin-top: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+    }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary { background: #334155; }
+    button.done { background: var(--accent-2); }
+    .resource {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .tag { font-size: 0.78rem; padding: 2px 8px; border-radius: 999px; background: #e2e8f0; color: #1e293b; }
+    .stats { display: flex; gap: 16px; flex-wrap: wrap; }
+    .stat { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 10px 14px; min-width: 130px; }
+    .stat strong { display: block; font-size: 1.3rem; color: var(--accent); }
+    .badge { background: rgba(255,255,255,0.18); padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div>
+        <h1>LearnHub — SDG 4 Quality Education</h1>
+        <div class="sub">Persistent Student Study Hub (HTML, CSS, JavaScript &amp; localStorage)</div>
+      </div>
+      <div class="badge" id="userBadge">Not signed in</div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Progress Dashboard</h2>
+      <div class="stats">
+        <div class="stat"><strong id="totalCount">0</strong>Total Resources</div>
+        <div class="stat"><strong id="completedCount">0</strong>Completed</div>
+        <div class="stat"><strong id="percentCount">0%</strong>Completion</div>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2>Student Login / Register</h2>
+        <form id="authForm">
+          <label for="studentName">Student Name</label>
+          <input id="studentName" type="text" placeholder="Aditya Jaiswar" required />
+          <label for="studentEmail">College / Registered Email</label>
+          <input id="studentEmail" type="email" placeholder="2024ce49f@sigce.edu.in" required />
+          <button type="submit" style="margin-top:12px;">Save Profile</button>
+        </form>
+        <button class="secondary" id="clearProfile" style="margin-top:8px;">Clear Profile</button>
+      </section>
+
+      <section class="card">
+        <h2>Add Study Resource</h2>
+        <form id="resourceForm">
+          <label for="resTitle">Title</label>
+          <input id="resTitle" type="text" placeholder="Automata & Theory of Computation Notes" required />
+          <label for="resSubject">Subject / Track</label>
+          <select id="resSubject">
+            <option value="Computer Engineering">Computer Engineering</option>
+            <option value="Web Development">Web Development</option>
+            <option value="AI & ML">AI &amp; ML</option>
+            <option value="Mathematics">Mathematics</option>
+          </select>
+          <label for="resLink">Resource URL (optional)</label>
+          <input id="resLink" type="url" placeholder="https://example.com/notes" />
+          <button type="submit" style="margin-top:12px;">Add to Library</button>
+        </form>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Study Library</h2>
+      <div class="grid-2">
+        <input id="searchInput" type="search" placeholder="Search by title..." />
+        <select id="filterSubject">
+          <option value="ALL">All Subjects</option>
+          <option value="Computer Engineering">Computer Engineering</option>
+          <option value="Web Development">Web Development</option>
+          <option value="AI & ML">AI &amp; ML</option>
+          <option value="Mathematics">Mathematics</option>
+        </select>
+      </div>
+      <div id="resourceList"></div>
+    </section>
+  </main>
+
+  <script>
+    const KEYS = {
+      user: 'learnhub_sdg4_user_v1',
+      resources: 'learnhub_sdg4_resources_v1'
+    };
+
+    const defaultResources = [
+      { id: 1, title: 'SDG 4 Overview & Digital Literacy Guide', subject: 'Web Development', link: '', done: true },
+      { id: 2, title: 'HTML, CSS & JS Persistence Checklist', subject: 'Web Development', link: '', done: false },
+      { id: 3, title: 'Core CS Revision Sheet', subject: 'Computer Engineering', link: '', done: false }
+    ];
+
+    function loadResources() {
+      const raw = localStorage.getItem(KEYS.resources);
+      if (!raw) {
+        localStorage.setItem(KEYS.resources, JSON.stringify(defaultResources));
+        return [...defaultResources];
+      }
+      try { return JSON.parse(raw); } catch { return [...defaultResources]; }
+    }
+
+    function saveResources(items) {
+      localStorage.setItem(KEYS.resources, JSON.stringify(items));
+    }
+
+    function renderUser() {
+      const raw = localStorage.getItem(KEYS.user);
+      const badge = document.getElementById('userBadge');
+      if (!raw) {
+        badge.textContent = 'Not signed in';
+        return;
+      }
+      try {
+        const u = JSON.parse(raw);
+        badge.textContent = `${u.name} (${u.email})`;
+        document.getElementById('studentName').value = u.name || '';
+        document.getElementById('studentEmail').value = u.email || '';
+      } catch {
+        badge.textContent = 'Not signed in';
+      }
+    }
+
+    function render() {
+      const items = loadResources();
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const subj = document.getElementById('filterSubject').value;
+
+      const filtered = items.filter(r => {
+        const matchText = !q || r.title.toLowerCase().includes(q);
+        const matchSubj = subj === 'ALL' || r.subject === subj;
+        return matchText && matchSubj;
+      });
+
+      const list = document.getElementById('resourceList');
+      list.innerHTML = filtered.length ? '' : '<p style="color:#64748b;margin-top:12px;">No matching resources.</p>';
+
+      filtered.forEach(r => {
+        const div = document.createElement('div');
+        div.className = 'resource';
+        div.innerHTML = `
+          <div>
+            <strong>${r.title}</strong>
+            <div style="margin-top:4px;">
+              <span class="tag">${r.subject}</span>
+              <span class="tag">${r.done ? 'Completed' : 'In Progress'}</span>
+              ${r.link ? `<a href="${r.link}" target="_blank" rel="noopener" style="margin-left:8px;font-size:0.85rem;">Open Link</a>` : ''}
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;min-width:190px;">
+            <button class="${r.done ? 'secondary' : 'done'}" onclick="toggleDone(${r.id})">${r.done ? 'Undo' : 'Mark Done'}</button>
+            <button class="secondary" onclick="removeRes(${r.id})">Delete</button>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+
+      const doneCount = items.filter(x => x.done).length;
+      const pct = items.length ? Math.round((doneCount / items.length) * 100) : 0;
+      document.getElementById('totalCount').textContent = items.length;
+      document.getElementById('completedCount').textContent = doneCount;
+      document.getElementById('percentCount').textContent = pct + '%';
+    }
+
+    window.toggleDone = function(id) {
+      const items = loadResources().map(r => r.id === id ? { ...r, done: !r.done } : r);
+      saveResources(items);
+      render();
+    };
+
+    window.removeRes = function(id) {
+      const items = loadResources().filter(r => r.id !== id);
+      saveResources(items);
+      render();
+    };
+
+    document.getElementById('authForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const user = {
+        name: document.getElementById('studentName').value.trim(),
+        email: document.getElementById('studentEmail').value.trim()
+      };
+      localStorage.setItem(KEYS.user, JSON.stringify(user));
+      renderUser();
+    });
+
+    document.getElementById('clearProfile').addEventListener('click', () => {
+      localStorage.removeItem(KEYS.user);
+      document.getElementById('studentName').value = '';
+      document.getElementById('studentEmail').value = '';
+      renderUser();
+    });
+
+    document.getElementById('resourceForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const items = loadResources();
+      items.unshift({
+        id: Date.now(),
+        title: document.getElementById('resTitle').value.trim(),
+        subject: document.getElementById('resSubject').value,
+        link: document.getElementById('resLink').value.trim(),
+        done: false
+      });
+      saveResources(items);
+      e.target.reset();
+      render();
+    });
+
+    document.getElementById('searchInput').addEventListener('input', render);
+    document.getElementById('filterSubject').addEventListener('change', render);
+
+    renderUser();
+    render();
+  </script>
+</body>
+</html>
